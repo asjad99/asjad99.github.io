@@ -1,3 +1,4 @@
+
 ---
 layout: page
 permalink: /blog-posts/
@@ -5,39 +6,95 @@ title: "Blog"
 nav: true
 nav_order: 1
 ---
-
+ 
+{% assign posts = site.posts | where_exp: "post", "post.tags contains '#blog'" %}
+{% assign years = posts | group_by_exp: "post", "post.date | date: '%Y'" %}
+ 
 <div class="blog-index">
-  <h2>Essays and Perspectives</h2>
-  <ul>
-    {% assign posts = site.posts | where_exp: "post", "post.tags contains '#blog'" %}
-    {% for post in posts %}
-      <li><a href="{{ post.url | relative_url }}">{{ post.title }}</a></li>
-    {% endfor %}
-  </ul>
+  {% for year in years %}
+  <section class="blog-year">
+    <h2 class="blog-year-label">{{ year.name }}</h2>
+    <ul class="blog-rows">
+      {% for post in year.items %}
+      <li>
+        <a class="blog-row" href="{{ post.url | relative_url }}">
+          <time class="blog-date" datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%b %d" }}</time>
+          <span class="blog-title">{{ post.title }}</span>
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endfor %}
 </div>
-
 <style>
   .blog-index {
+    --blog-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+    padding-top: 0.5rem;
+  }
+  .blog-year {
+    display: grid;
+    grid-template-columns: 5.5rem 1fr;
+    column-gap: 0.5rem;
+    margin-bottom: 2.5rem;
+  }
+  .blog-index h2.blog-year-label {
+    font-family: var(--blog-mono);
+    font-size: 0.95rem;
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    color: var(--global-text-color-light);
+    margin: 0;
+    padding-top: 0.9rem;
+  }
+  .blog-rows {
+    list-style: none;
+    margin: 0;
+    padding: 0;
     border-top: 1px solid var(--global-divider-color);
-    padding-top: 1.5rem;
   }
-
-  .blog-index h2 {
-    font-size: 1.5rem;
-    margin: 2rem 0 1rem;
+  .blog-rows li {
+    border-bottom: 1px solid var(--global-divider-color);
+    margin: 0;
+    padding: 0;
   }
-
-  .blog-index ul {
-    margin: 0 0 2rem;
+  .blog-row {
+    display: grid;
+    grid-template-columns: 6.5rem 1fr;
+    align-items: baseline;
+    column-gap: 1rem;
+    padding: 0.8rem 0;
+    color: var(--global-text-color);
+    text-decoration: none;
   }
-
-  .blog-index li {
-    margin-bottom: 0.45rem;
-    padding-left: 0.2rem;
-    font-size: 1.15rem;
+  .blog-date {
+    font-family: var(--blog-mono);
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--global-text-color-light);
+    white-space: nowrap;
   }
-
-  .blog-index a {
+  .blog-title {
+    font-size: 1.3rem;
+    line-height: 1.3;
+  }
+  .blog-row:hover .blog-title {
     color: var(--global-theme-color);
+  }
+  @media (max-width: 640px) {
+    .blog-year {
+      display: block;
+    }
+    .blog-index h2.blog-year-label {
+      padding: 0 0 0.5rem;
+    }
+    .blog-row {
+      grid-template-columns: 1fr;
+      row-gap: 0.15rem;
+    }
+    .blog-title {
+      font-size: 1.15rem;
+    }
   }
 </style>
